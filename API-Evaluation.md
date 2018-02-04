@@ -1,30 +1,28 @@
-## Account
+## Evaluation
 
-### Sign Up
+Evaluation 관련 API는 mysnu 인증 후에 호출 가능.
 
-새로운 유저를 생성합니다.
+### List
+
+강의에 달린 강의평을 조회합니다.
 
 * **URL**
 
-  /v1/user
+  /v1/lectures/:lecture_id/evaluations
 
 * **Method:**
 
-  `POST`
+  `GET`
 
 * **URL Params**
 
-  None
+   **Optional:**
+
+   `page=[integer]`
 
 * **Data Params**
 
-`username`은 mysnu 아이디와 동일해야 합니다.
-
-   **Required:**
-
-   `username=[string]`
-   `password=[string]`
-   `password_confirmation=[string]`
+  None
 
 * **Success Response:**
 
@@ -32,10 +30,22 @@
     **Content:**
     ```
       {
-        "data": null,
-        "meta": {
-          "auth_token": "TOKEN"
-        },
+        "data": [
+          {
+            "id": "1",
+            "type": "evaluations",
+            "attributes": {
+              "comment": "best lecture",
+              "score": 8,
+              "easiness": 4,
+              "grading": 3,
+              "created_at": "2018-02-04T09:09:54.704Z",
+              "updated_at": "2018-02-04T09:09:54.704Z",
+              "can_update": true,
+              "can_destroy": true
+            }
+          }
+        ],
         "jsonapi": {
           "version": "1.0"
         }
@@ -47,11 +57,6 @@
   * **Code:** 401 UNAUTHORIZED <br />
     **Content:** `{ error : "Log in" }`
 
-  OR
-
-  * **Code:** 422 UNPROCESSABLE ENTRY <br />
-    **Content:** `{ error : "Email Invalid" }`
-
 * **Sample Call:**
 
   To be added
@@ -60,7 +65,7 @@
 
   .
 
-### Sign In
+### Create
 
 User credential을 전송해 API Token을 반환받습니다.
 
@@ -78,10 +83,15 @@ User credential을 전송해 API Token을 반환받습니다.
 
 * **Data Params**
 
+  * `comment`는 10자 이상
+  * `score`, `grading`, `easiness`는 0 ~ 10의 정수
+
    **Required:**
 
-   `username=[string]`
-   `password=[string]`
+   `comment=[string]`
+   `score=[integer]`
+   `grading=[integer]`
+   `easiness=[integer]`
 
 * **Success Response:**
 
@@ -89,9 +99,19 @@ User credential을 전송해 API Token을 반환받습니다.
     **Content:**
     ```
       {
-        "data": null,
-        "meta": {
-          "auth_token": "TOKEN"
+        "data": {
+          "id": "1",
+          "type": "evaluations",
+          "attributes": {
+            "comment": "best lecture",
+            "score": 5,
+            "easiness": 4,
+            "grading": 3,
+            "created_at": "2018-02-04T09:09:54.704Z",
+            "updated_at": "2018-02-04T09:09:54.704Z",
+            "can_update": true,
+            "can_destroy": true
+          }
         },
         "jsonapi": {
           "version": "1.0"
@@ -117,13 +137,85 @@ User credential을 전송해 API Token을 반환받습니다.
 
   .
 
-### Sign Out
+### Update
 
-API Token을 invalidate합니다.
+작성한 강의평을 수정합니다. 본인이 작성한 강의평만 수정할 수 있으며, 수정이 가능한 경우 `can_update` 필드가 `true`로 표시됩니다.
 
 * **URL**
 
-  /v1/user/sign_out
+  /v1/lectures/:lecture_id/evaluations/:id
+
+* **Method:**
+
+  `PUT`
+
+* **URL Params**
+
+  None
+
+* **Data Params**
+
+  * `comment`는 10자 이상
+  * `score`, `grading`, `easiness`는 0 ~ 10의 정수
+
+   **Required:**
+
+   `comment=[string]`
+   `score=[integer]`
+   `grading=[integer]`
+   `easiness=[integer]`
+
+* **Success Response:**
+
+  * **Code:** 200 <br />
+    **Content:**
+    ```
+      {
+        "data": {
+          "id": "1",
+          "type": "evaluations",
+          "attributes": {
+            "comment": "best lecture",
+            "score": 5,
+            "easiness": 4,
+            "grading": 3,
+            "created_at": "2018-02-04T09:09:54.704Z",
+            "updated_at": "2018-02-04T09:09:54.704Z",
+            "can_update": true,
+            "can_destroy": true
+          }
+        },
+        "jsonapi": {
+          "version": "1.0"
+        }
+      }
+    ```
+
+* **Error Response:**
+
+  * **Code:** 401 UNAUTHORIZED <br />
+    **Content:** `{ error : "Log in" }`
+
+  OR
+
+  * **Code:** 422 UNPROCESSABLE ENTRY <br />
+    **Content:** `{ error : "Email Invalid" }`
+
+* **Sample Call:**
+
+  To be added
+
+* **Notes:**
+
+  .
+
+### Delete
+
+작성한 강의평을 삭제합니다. 본인이 작성한 강의평만 삭제할 수 있으며, 수정이 가능한 경우 `can_destroy` 필드가 `true`로 표시됩니다.
+
+* **URL**
+
+  /v1/lectures/:lecture_id/evaluations/:id
 
 * **Method:**
 
@@ -154,296 +246,6 @@ API Token을 invalidate합니다.
 
   * **Code:** 401 UNAUTHORIZED <br />
     **Content:** `{ error : "Log in" }`
-
-  OR
-
-  * **Code:** 422 UNPROCESSABLE ENTRY <br />
-    **Content:** `{ error : "Email Invalid" }`
-
-* **Sample Call:**
-
-  To be added
-
-* **Notes:**
-
-  .
-
-### User Information
-
-로그인된 유저의 정보를 반환합니다. API Token의 validity 체크에 이용할 수 있습니다.
-
-* **URL**
-
-  /v1/user
-
-* **Method:**
-
-  `GET`
-
-* **URL Params**
-
-  None
-
-* **Data Params**
-
-  None
-
-* **Success Response:**
-
-  * **Code:** 200 <br />
-    **Content:**
-    ```
-      {
-        "data": {
-          "id": "1",
-          "type": "users",
-          "attributes": {
-            "nickname": "NICKNAME",
-            "username": "USERNAME",
-            "created_at": "2017-12-02T17:21:56.268Z",
-            "updated_at": "2017-12-02T17:21:56.576Z",
-            "email": "USERNAME@snu.ac.kr",
-            "is_confirmed": false
-          }
-        },
-        "jsonapi": {
-          "version": "1.0"
-        }
-      }
-    ```
-
-* **Error Response:**
-
-  * **Code:** 401 UNAUTHORIZED <br />
-    **Content:** `{ error : "Log in" }`
-
-  OR
-
-  * **Code:** 422 UNPROCESSABLE ENTRY <br />
-    **Content:** `{ error : "Email Invalid" }`
-
-* **Sample Call:**
-
-  To be added
-
-* **Notes:**
-
-  .
-
-### Request Email Confirmation
-
-마이스누 인증 메일 전송을 요청합니다. 인증 메일을 재전송 할 경우에만 이용합니다.
-
-* **URL**
-
-  /v1/user/confirm_email
-
-* **Method:**
-
-  `POST`
-
-* **URL Params**
-
-  None
-
-* **Data Params**
-
-  None
-
-* **Success Response:**
-
-  * **Code:** 200 <br />
-    **Content:**
-    ```
-      {
-        "data": null,
-        "meta": {
-          "message": "인증 메일이 전송되었습니다."
-        },
-        "jsonapi": {
-          "version": "1.0"
-        }
-      }
-    ```
-
-* **Error Response:**
-
-  * **Code:** 401 UNAUTHORIZED <br />
-    **Content:** `{ error : "Log in" }`
-
-  OR
-
-  * **Code:** 422 UNPROCESSABLE ENTRY <br />
-    **Content:** `{ error : "Email Invalid" }`
-
-* **Sample Call:**
-
-  To be added
-
-* **Notes:**
-
-  .
-
-### Confirm email
-
-인증 메일로 전송받은 인증 토큰을 전송해 마이스누 인증을 완료합니다.
-
-* **URL**
-
-  /v1/user/confirm_email
-
-* **Method:**
-
-  `PATCH`
-
-* **URL Params**
-
-   **Required:**
-
-   `confirmation_token=[string]`
-
-* **Data Params**
-
-  None
-
-* **Success Response:**
-
-  * **Code:** 200 <br />
-    **Content:**
-    ```
-      {
-        "data": null,
-        "meta": {
-          "message": "마이스누 계정 인증에 성공하였습니다."
-        },
-        "jsonapi": {
-          "version": "1.0"
-        }
-      }
-    ```
-
-* **Error Response:**
-
-  * **Code:** 401 UNAUTHORIZED <br />
-    **Content:** `{ error : "Log in" }`
-
-  OR
-
-  * **Code:** 422 UNPROCESSABLE ENTRY <br />
-    **Content:** `{ error : "Email Invalid" }`
-
-* **Sample Call:**
-
-  To be added
-
-* **Notes:**
-
-  .
-
-### Request Password Reset
-
-비밀번호 초기화를 요청합니다.
-
-* **URL**
-
-  /v1/user/reset_password
-
-* **Method:**
-
-  `POST`
-
-* **URL Params**
-
-  None
-
-* **Data Params**
-
-   **Required:**
-
-   `username=[string]`
-
-* **Success Response:**
-
-  * **Code:** 200 <br />
-    **Content:**
-    ```
-      {
-        "data": null,
-        "meta": {
-          "message": "비밀번호 초기화 메일이 마이스누 계정으로 발송되었습니다."
-        },
-        "jsonapi": {
-          "version": "1.0"
-        }
-      }
-    ```
-
-* **Error Response:**
-
-  * **Code:** 401 UNAUTHORIZED <br />
-    **Content:** `{ error : "Log in" }`
-
-  OR
-
-  * **Code:** 422 UNPROCESSABLE ENTRY <br />
-    **Content:** `{ error : "Email Invalid" }`
-
-* **Sample Call:**
-
-  To be added
-
-* **Notes:**
-
-  .
-
-### Reset Password
-
-메일로 전송받은 비밀번호 초기화 토큰을 이용해 비밀번호를 수정합니다.
-
-* **URL**
-
-  /v1/user/reset_password
-
-* **Method:**
-
-  `PATCH`
-
-* **URL Params**
-
-  None
-
-* **Data Params**
-   **Required:**
-
-   `reset_token=[string]`
-   `password=[string]`
-
-
-* **Success Response:**
-
-  * **Code:** 200 <br />
-    **Content:**
-    ```
-      {
-        "data": null,
-        "meta": {
-          "message": "비밀번호가 성공적으로 변경되었습니다."
-        },
-        "jsonapi": {
-          "version": "1.0"
-        }
-      }
-    ```
-
-* **Error Response:**
-
-  * **Code:** 401 UNAUTHORIZED <br />
-    **Content:** `{ error : "Log in" }`
-
-  OR
-
-  * **Code:** 422 UNPROCESSABLE ENTRY <br />
-    **Content:** `{ error : "Email Invalid" }`
 
 * **Sample Call:**
 
